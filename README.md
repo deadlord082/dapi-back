@@ -64,6 +64,23 @@ $ npx prisma db migrate
 $ npx prisma db verify
 ```
 
+After changing `src/prisma/contract.prisma`, regenerate the Prisma contract and apply the database migration before starting the API:
+
+```bash
+npx prisma contract emit
+npx prisma migration plan --name add-user-password-hash
+npx prisma db migrate
+```
+
+## API authentication
+
+Copy `.env.example` to `.env`, set `DATABASE_URL`, and replace `JWT_SECRET` with a randomly generated secret of at least 32 characters. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. `CORS_ORIGIN` is an optional comma-separated allowlist for browser clients; native mobile requests do not require CORS.
+
+- `POST /auth/register` accepts `{ "username": "Ada", "email": "ada@example.com", "password": "at-least-8-characters" }`.
+- `POST /auth/login` accepts `{ "email": "ada@example.com", "password": "at-least-8-characters" }`.
+- Both return an `accessToken`, `tokenType`, `expiresIn`, and public user information. Send the token as `Authorization: Bearer <accessToken>` to routes protected by `AuthMiddleware`.
+- `GET /users/me` is the protected example route. The middleware is applied to `UsersController` in `UsersModule`; apply it to other controllers in their modules to protect future routes.
+
 ## Run tests
 
 ```bash

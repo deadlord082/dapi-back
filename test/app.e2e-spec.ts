@@ -8,6 +8,7 @@ describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
+    process.env['JWT_SECRET'] ??= 'test-secret-with-at-least-32-characters';
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -21,6 +22,10 @@ describe('AppController (e2e)', () => {
       .get('/')
       .expect(200)
       .expect('Hello World!');
+  });
+
+  it('/users/me (GET) rejects unauthenticated requests', () => {
+    return request(app.getHttpServer()).get('/users/me').expect(401);
   });
 
   afterEach(async () => {
