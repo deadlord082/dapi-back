@@ -11,6 +11,17 @@ model User {
   updatedAt DateTime(as: string) @onCreate(now()) @onUpdate(now())
 }
 
+model UserBo {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  username     String
+  passwordHash String
+  createdAt    TimestamptzString @default(now())
+  updatedAt    DateTime(as: string) @onCreate(now()) @onUpdate(now())
+
+  @@map("user_bo")
+}
+
 model Post {
   id        Int      @id @default(autoincrement())
   title     String

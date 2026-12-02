@@ -68,7 +68,7 @@ After changing `src/prisma/contract.prisma`, regenerate the Prisma contract and 
 
 ```bash
 npx prisma contract emit
-npx prisma migration plan --name add-user-password-hash
+npx prisma migration plan --name add-backoffice-user
 npx prisma db migrate
 ```
 
@@ -80,6 +80,14 @@ Copy `.env.example` to `.env`, set `DATABASE_URL`, and replace `JWT_SECRET` with
 - `POST /auth/login` accepts `{ "email": "ada@example.com", "password": "at-least-8-characters" }`.
 - Both return an `accessToken`, `tokenType`, `expiresIn`, and public user information. Send the token as `Authorization: Bearer <accessToken>` to routes protected by `AuthMiddleware`.
 - `GET /users/me` is the protected example route. The middleware is applied to `UsersController` in `UsersModule`; apply it to other controllers in their modules to protect future routes.
+
+## Backoffice authentication
+
+Backoffice accounts are stored separately in the `user_bo` table and sign in through `POST /auth/backoffice/login` with `{ "email": "...", "password": "..." }`. Backoffice access tokens use the same `JWT_SECRET`, HS256 signing, and expiry as frontoffice tokens, but include a distinct audience so backoffice tokens cannot access frontoffice-protected routes (or vice versa).
+
+For the first account only, set `BACKOFFICE_SETUP_SECRET` to a random secret of at least 32 characters, then call `POST /auth/backoffice/setup` with `{ "setupSecret": "...", "username": "...", "email": "...", "password": "..." }`. This endpoint refuses setup after a backoffice account exists. Remove `BACKOFFICE_SETUP_SECRET` after creating the first account. `GET /auth/backoffice/me` is protected by backoffice-specific middleware and is the backoffice app's authenticated-session check.
+
+Set the backend `CORS_ORIGIN` allowlist to include the backoffice Vite origin (default `http://localhost:5173`) when running the browser app locally.
 
 ## Run tests
 
